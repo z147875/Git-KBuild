@@ -132,7 +132,17 @@ jobs:
             REPO_URL="${{ github.event.inputs.KERNEL_TREE_1 }}"
           fi
           git clone --depth=1 --branch "${{ env.KERNEL_TREE_BRANCH }}" "${REPO_URL}" kernel_tree
-
+      - name: Replace KernelSU with SukiSU Nova
+        run: |
+          cd kernel_tree
+          # 删除原生 KernelSU 子模块
+          rm -rf KernelSU
+          # 拉取 SukiSU Nova 正式版源码
+          git clone --depth=1 https://github.com/SukiSU/SukiSU-Nova.git sukiSU
+          # 执行官方集成脚本，自动适配内核构建体系
+          cd sukiSU
+          chmod +x integrate.sh
+          ./integrate.sh ..
       - name: Kernel Version
         run: |
           cd kernel_tree
@@ -157,16 +167,16 @@ jobs:
           \t#endif\
           \t\tbreak;' drivers/power/supply/qcom/qpnp-fg-gen4.c
 
-      - name: Remove KSU (Apply only for kernel 2)
+       - name: Remove SukiSU (Apply only for kernel 2)
         if: matrix.kernel == 2
         run: |
           cd kernel_tree
-          sed -i -e '/CONFIG_KSU=y/c\# CONFIG_KSU is not set;' arch/arm64/configs/vendor/alioth_defconfig
-          sed -i -e '/CONFIG_KSU_TAMPER_SYSCALL_TABLE=y/c\# CONFIG_KSU_TAMPER_SYSCALL_TABLE is not set;' arch/arm64/configs/vendor/alioth_defconfig
-          sed -i -e '/CONFIG_KSU_FEATURE_SULOG=y/c\# CONFIG_KSU_FEATURE_SULOG is not set;' arch/arm64/configs/vendor/alioth_defconfig
-          sed -i -e '/CONFIG_KSU_FEATURE_ADBROOT=y/c\# CONFIG_KSU_FEATURE_ADBROOT is not set;' arch/arm64/configs/vendor/alioth_defconfig
-          sed -i -e '/CONFIG_KSU_LSM_SECURITY_HOOKS=y/c\# CONFIG_KSU_LSM_SECURITY_HOOKS is not set;' arch/arm64/configs/vendor/alioth_defconfig
-          sed -i -e '/CONFIG_KSU_HEURISTIC_IN_TREE_BUILD=y/c\# CONFIG_KSU_HEURISTIC_IN_TREE_BUILD is not set;' arch/arm64/configs/vendor/alioth_defconfig
+          sed -i -e '/CONFIG_SUKISU=y/c\# CONFIG_SUKISU is not set;' arch/arm64/configs/vendor/alioth_defconfig
+          sed -i -e '/CONFIG_SUKISU_SYSCALL_TABLE=y/c\# CONFIG_SUKISU_SYSCALL_TABLE is not set;' arch/arm64/configs/vendor/alioth_defconfig
+          sed -i -e '/CONFIG_SUKISU_DEBUG_LOG=y/c\# CONFIG_SUKISU_DEBUG_LOG is not set;' arch/arm64/configs/vendor/alioth_defconfig
+          sed -i -e '/CONFIG_SUKISU_ADB_ROOT=y/c\# CONFIG_SUKISU_ADB_ROOT is not set;' arch/arm64/configs/vendor/alioth_defconfig
+          sed -i -e '/CONFIG_SUKISU_LSM_HOOK=y/c\# CONFIG_SUKISU_LSM_HOOK is not set;' arch/arm64/configs/vendor/alioth_defconfig
+          sed -i -e '/CONFIG_SUKISU_IN_TREE_BUILD=y/c\# CONFIG_SUKISU_IN_TREE_BUILD is not set;' arch/arm64/configs/vendor/alioth_defconfig
 
       - name: Change different battery type
         if: matrix.kernel == 3 || matrix.kernel == 4
