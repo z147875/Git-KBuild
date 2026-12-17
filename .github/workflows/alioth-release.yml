@@ -132,17 +132,7 @@ jobs:
             REPO_URL="${{ github.event.inputs.KERNEL_TREE_1 }}"
           fi
           git clone --depth=1 --branch "${{ env.KERNEL_TREE_BRANCH }}" "${REPO_URL}" kernel_tree
-      - name: Replace KernelSU with SukiSU Nova
-        run: |
-          cd kernel_tree
-          # 删除原生 KernelSU 子模块
-          rm -rf KernelSU
-          # 拉取 SukiSU Nova 正式版源码
-          git clone --depth=1 https://github.com/SukiSU/SukiSU-Nova.git sukiSU
-          # 执行官方集成脚本，自动适配内核构建体系
-          cd sukiSU
-          chmod +x integrate.sh
-          ./integrate.sh ..
+
       - name: Kernel Version
         run: |
           cd kernel_tree
